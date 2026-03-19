@@ -1,0 +1,5 @@
+{
+  "name": "Kargo & ArgoCD Minikube Installer",
+  "description": "Interactive guide and script generator for installing Kargo and ArgoCD on a local Minikube environment.",
+  "requestFramePermissions": []
+}
