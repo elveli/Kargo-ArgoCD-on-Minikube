@@ -7,4 +7,4 @@ export interface Config {
   kargoVersion: string;
 }
 
-export type Step = 'prerequisites' | 'cluster' | 'argocd' | 'certmanager' | 'kargo' | 'script';
+export type Step = 'prerequisites' | 'cluster' | 'argocd' | 'certmanager' | 'kargo' | 'script' | 'usage';
