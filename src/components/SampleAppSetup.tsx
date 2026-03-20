@@ -1,0 +1,236 @@
+import React from 'react';
+import { CodeBlock } from './CodeBlock';
+import { Config } from '../types';
+
+interface Props {
+  config: Config;
+}
+
+export function SampleAppSetup({ config }: Props) {
+  const envVarsScript = `# 1. Fork the akuity/kargo-demo repository on GitHub
+# Go to: https://github.com/akuity/kargo-demo and click "Fork"
+
+# 2. Set your environment variables
+export GITHUB_USERNAME="<your-github-username>"
+export GITHUB_PAT="<your-personal-access-token>"
+export GITOPS_REPO_URL="https://github.com/$GITHUB_USERNAME/kargo-demo"`;
+
+  const argoCdScript = `cat <<EOF | kubectl apply -f -
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: kargo-demo
+  namespace: argocd
+spec:
+  generators:
+  - list:
+      elements:
+      - stage: test
+      - stage: uat
+      - stage: prod
+  template:
+    metadata:
+      name: kargo-demo-{{stage}}
+      annotations:
+        kargo.akuity.io/authorized-stage: kargo-demo:{{stage}}
+    spec:
+      project: default
+      source:
+        repoURL: \${GITOPS_REPO_URL}
+        targetRevision: stage/{{stage}}
+        path: .
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: kargo-demo-{{stage}}
+      syncPolicy:
+        syncOptions:
+        - CreateNamespace=true
+EOF`;
+
+  const kargoScript = `cat <<EOF | kubectl apply -f -
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Project
+metadata:
+  name: kargo-demo
+---
+apiVersion: v1
+kind: Secret
+type: Opaque
+metadata:
+  name: kargo-demo-repo
+  namespace: kargo-demo
+  labels:
+    kargo.akuity.io/cred-type: git
+stringData:
+  repoURL: \${GITOPS_REPO_URL}
+  username: \${GITHUB_USERNAME}
+  password: \${GITHUB_PAT}
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: kargo-demo
+  namespace: kargo-demo
+spec:
+  subscriptions:
+  - image:
+      repoURL: public.ecr.aws/nginx/nginx
+      constraint: ^1.29.0
+      discoveryLimit: 5
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: PromotionTask
+metadata:
+  name: demo-promo-process
+  namespace: kargo-demo
+spec:
+  vars:
+  - name: gitopsRepo
+    value: \${GITOPS_REPO_URL}
+  - name: imageRepo
+    value: public.ecr.aws/nginx/nginx
+  steps:
+  - uses: git-clone
+    config:
+      repoURL: \\\${{ vars.gitopsRepo }}
+      checkout:
+      - branch: main
+        path: ./src
+      - branch: stage/\\\${{ ctx.stage }}
+        create: true
+        path: ./out
+  - uses: git-clear
+    config:
+      path: ./out
+  - uses: kustomize-set-image
+    as: update
+    config:
+      path: ./src/base
+      images:
+      - image: \\\${{ vars.imageRepo }}
+        tag: \\\${{ imageFrom(vars.imageRepo).Tag }}
+  - uses: kustomize-build
+    config:
+      path: ./src/stages/\\\${{ ctx.stage }}
+      outPath: ./out
+  - uses: git-commit
+    as: commit
+    config:
+      path: ./out
+      message: \\\${{ task.outputs.update.commitMessage }}
+  - uses: git-push
+    config:
+      path: ./out
+  - uses: argocd-update
+    config:
+      apps:
+      - name: kargo-demo-\\\${{ ctx.stage }}
+        sources:
+        - repoURL: \\\${{ vars.gitopsRepo }}
+          desiredRevision: \\\${{ task.outputs.commit.commit }}
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: test
+  namespace: kargo-demo
+spec:
+  requestedFreight:
+  - origin:
+      kind: Warehouse
+      name: kargo-demo
+    sources:
+      direct: true
+  promotionTemplate:
+    spec:
+      steps:
+      - task:
+          name: demo-promo-process
+        as: promo-process
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: uat
+  namespace: kargo-demo
+spec:
+  requestedFreight:
+  - origin:
+      kind: Warehouse
+      name: kargo-demo
+    sources:
+      stages:
+      - test
+  promotionTemplate:
+    spec:
+      steps:
+      - task:
+          name: demo-promo-process
+        as: promo-process
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: prod
+  namespace: kargo-demo
+spec:
+  requestedFreight:
+  - origin:
+      kind: Warehouse
+      name: kargo-demo
+    sources:
+      stages:
+      - uat
+  promotionTemplate:
+    spec:
+      steps:
+      - task:
+          name: demo-promo-process
+        as: promo-process
+EOF`;
+
+  return (
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div>
+        <h2 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-100 mb-2">Deploy a Sample App</h2>
+        <p className="text-zinc-600 dark:text-zinc-400">
+          Let's deploy the official Kargo demo application. This will set up a 3-stage pipeline (Test ➔ UAT ➔ Prod) that watches for new NGINX images and promotes them through your environments.
+        </p>
+      </div>
+
+      <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50">
+        <h3 className="font-medium text-zinc-900 dark:text-zinc-100 mb-2">1. Prepare your Git Repository</h3>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-4">
+          Kargo needs write access to a Git repository to commit environment changes (GitOps). You'll need to fork the demo repository and provide a GitHub Personal Access Token (PAT) with repository write access.
+        </p>
+        <CodeBlock code={envVarsScript} />
+      </div>
+
+      <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50">
+        <h3 className="font-medium text-zinc-900 dark:text-zinc-100 mb-2">2. Create ArgoCD Applications</h3>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-4">
+          This creates an ArgoCD ApplicationSet that will deploy the app to the <code>test</code>, <code>uat</code>, and <code>prod</code> namespaces. They will initially be "Out of Sync" until Kargo makes its first promotion.
+        </p>
+        <CodeBlock code={argoCdScript} />
+      </div>
+
+      <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50">
+        <h3 className="font-medium text-zinc-900 dark:text-zinc-100 mb-2">3. Create Kargo Pipeline</h3>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-4">
+          This creates the Kargo Project, Warehouse (to watch for new NGINX images), PromotionTask (the steps to update Git), and the 3 Stages.
+        </p>
+        <CodeBlock code={kargoScript} />
+      </div>
+
+      <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-emerald-50 dark:bg-emerald-900/20">
+        <h3 className="font-medium text-emerald-900 dark:text-emerald-100 mb-2">🎉 Next Steps</h3>
+        <p className="text-sm text-emerald-800 dark:text-emerald-200">
+          1. Open the Kargo UI (<code>https://localhost:8443</code>).<br/>
+          2. Navigate to the <strong>kargo-demo</strong> project.<br/>
+          3. You will see your new pipeline! Click on the Warehouse to see the discovered NGINX images (Freight).<br/>
+          4. Click on a Freight and select <strong>Promote to test</strong> to watch Kargo update Git and ArgoCD sync the changes!
+        </p>
+      </div>
+    </div>
+  );
+}

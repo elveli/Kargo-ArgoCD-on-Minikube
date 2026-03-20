@@ -6,6 +6,7 @@ import { ClusterSetup } from './components/ClusterSetup';
 import { ArgoCDSetup } from './components/ArgoCDSetup';
 import { CertManagerSetup } from './components/CertManagerSetup';
 import { KargoSetup } from './components/KargoSetup';
+import { SampleAppSetup } from './components/SampleAppSetup';
 import { ScriptGenerator } from './components/ScriptGenerator';
 import { UsageGuide } from './components/UsageGuide';
 
@@ -15,6 +16,7 @@ const steps: { id: Step; label: string; icon: React.ElementType }[] = [
   { id: 'argocd', label: 'Install ArgoCD', icon: Package },
   { id: 'certmanager', label: 'Install cert-manager', icon: ShieldCheck },
   { id: 'kargo', label: 'Install Kargo', icon: Play },
+  { id: 'sample', label: 'Deploy Sample App', icon: Package },
   { id: 'script', label: 'Generate Script', icon: Terminal },
   { id: 'usage', label: 'How it Works', icon: Settings },
 ];
@@ -153,6 +155,7 @@ export default function App() {
           {currentStep === 'argocd' && <ArgoCDSetup config={config} />}
           {currentStep === 'certmanager' && <CertManagerSetup config={config} />}
           {currentStep === 'kargo' && <KargoSetup config={config} />}
+          {currentStep === 'sample' && <SampleAppSetup config={config} />}
           {currentStep === 'script' && <ScriptGenerator config={config} />}
           {currentStep === 'usage' && <UsageGuide />}
         </div>
