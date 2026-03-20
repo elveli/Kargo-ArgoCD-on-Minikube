@@ -230,11 +230,21 @@ spec:
 
       <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-emerald-50 dark:bg-emerald-900/20">
         <h3 className="font-medium text-emerald-900 dark:text-emerald-100 mb-2">🎉 Next Steps</h3>
-        <p className="text-sm text-emerald-800 dark:text-emerald-200">
+        <p className="text-sm text-emerald-800 dark:text-emerald-200 mb-2">
           1. Open the Kargo UI (<code>https://localhost:8443</code>).<br/>
           2. Navigate to the <strong>kargo-demo</strong> project.<br/>
-          3. You will see your new pipeline! Click on the Warehouse to see the discovered NGINX images (Freight).<br/>
-          4. Click on a Freight and select <strong>Promote to test</strong> to watch Kargo update Git and ArgoCD sync the changes!
+          3. You will see your new pipeline! Click on the <strong>Warehouse</strong> on the left side of the pipeline.
+        </p>
+        <div className="bg-white/50 dark:bg-black/20 p-3 rounded-lg mt-3 mb-3 border border-emerald-200 dark:border-emerald-800/30">
+          <h4 className="font-semibold text-emerald-900 dark:text-emerald-100 mb-1">📦 What is "Freight"?</h4>
+          <p className="text-sm text-emerald-800 dark:text-emerald-200">
+            In Kargo, <strong>Freight</strong> represents a specific version of your software (like a container image tag, a Git commit, or a Helm chart version) that you want to deploy. The Warehouse automatically discovers new Freight (in this case, new NGINX image tags) and makes them available to your pipeline.
+          </p>
+        </div>
+        <p className="text-sm text-emerald-800 dark:text-emerald-200">
+          4. In the Warehouse panel that opens, you will see a list of discovered NGINX images (these are your pieces of Freight).<br/>
+          5. Hover over one of the items in the list, click the <strong>Promote</strong> button (or the target icon), and select the <strong>test</strong> stage.<br/>
+          6. Confirm the promotion. You can now watch Kargo execute the PromotionTask to update your Git repository, and then ArgoCD will automatically sync those changes to your cluster!
         </p>
       </div>
     </div>
