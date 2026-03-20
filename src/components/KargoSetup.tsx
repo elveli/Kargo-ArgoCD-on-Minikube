@@ -56,6 +56,17 @@ curl -sSL -o kargo-linux-amd64 https://github.com/akuity/kargo/releases/download
 sudo install -m 555 kargo-linux-amd64 /usr/local/bin/kargo
 rm kargo-linux-amd64`} />
       </div>
+
+      <div className="p-4 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-900/10">
+        <h3 className="font-medium text-amber-900 dark:text-amber-200 mb-2">Troubleshooting Upgrades</h3>
+        <p className="text-sm text-amber-800 dark:text-amber-300 mb-2">
+          If you are upgrading from an older version (like v0.5.0) to v1.x and encounter an error about <code>spec.selector: Invalid value ... field is immutable</code>, it means the Helm chart labels have changed. You must delete the old deployments or uninstall the old release first:
+        </p>
+        <CodeBlock code={`# Uninstall the old Kargo release
+helm uninstall kargo -n kargo
+
+# Then re-run the installation command above`} />
+      </div>
     </div>
   );
 }
