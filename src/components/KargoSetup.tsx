@@ -14,7 +14,7 @@ export KARGO_SIGNING_KEY=$(openssl rand -base64 48 | tr -d "=+/" | head -c 32)
 echo "Save this password to log in to Kargo: $KARGO_PASSWORD"
 
 # Install Kargo from the official OCI registry
-helm install kargo oci://ghcr.io/akuity/kargo-charts/kargo \\
+helm upgrade --install kargo oci://ghcr.io/akuity/kargo-charts/kargo \\
   --namespace kargo \\
   --create-namespace \\
   --version ${config.kargoVersion.replace('v', '')} \\

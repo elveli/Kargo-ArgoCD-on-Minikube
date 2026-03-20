@@ -27,9 +27,9 @@ export default function App() {
     clusterName: 'kargo-demo',
     cpus: 4,
     memory: '8192',
-    argoVersion: 'v2.10.4',
-    certManagerVersion: 'v1.14.4',
-    kargoVersion: 'v0.5.0',
+    argoVersion: 'v2.13.0',
+    certManagerVersion: 'v1.16.2',
+    kargoVersion: 'v1.9.5',
   });
 
   const handleConfigChange = (key: keyof Config, value: string | number) => {

@@ -45,7 +45,7 @@ export KARGO_PASSWORD=$(openssl rand -base64 48 | tr -d "=+/" | head -c 32)
 export KARGO_HASHED_PASSWORD=$(htpasswd -bnBC 10 "" $KARGO_PASSWORD | tr -d ':\\n')
 export KARGO_SIGNING_KEY=$(openssl rand -base64 48 | tr -d "=+/" | head -c 32)
 
-helm install kargo oci://ghcr.io/akuity/kargo-charts/kargo \\
+helm upgrade --install kargo oci://ghcr.io/akuity/kargo-charts/kargo \\
   --namespace kargo \\
   --create-namespace \\
   --version ${config.kargoVersion.replace('v', '')} \\
