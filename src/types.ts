@@ -3,7 +3,8 @@ export interface Config {
   cpus: number;
   memory: string;
   argoVersion: string;
+  certManagerVersion: string;
   kargoVersion: string;
 }
 
-export type Step = 'prerequisites' | 'cluster' | 'argocd' | 'kargo' | 'script';
+export type Step = 'prerequisites' | 'cluster' | 'argocd' | 'certmanager' | 'kargo' | 'script';

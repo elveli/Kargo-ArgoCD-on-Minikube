@@ -30,7 +30,14 @@ kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/${
 echo "⏳ Waiting for ArgoCD to be ready..."
 kubectl wait --for=condition=Ready pods --all -n argocd --timeout=300s
 
-# 3. Install Kargo
+# 3. Install cert-manager
+echo "🔒 Installing cert-manager ${config.certManagerVersion}..."
+kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/${config.certManagerVersion}/cert-manager.yaml
+
+echo "⏳ Waiting for cert-manager to be ready..."
+kubectl wait --for=condition=Ready pods --all -n cert-manager --timeout=300s
+
+# 4. Install Kargo
 echo "🏗️ Installing Kargo ${config.kargoVersion}..."
 
 # Generate secure credentials
@@ -46,7 +53,7 @@ helm install kargo oci://ghcr.io/akuity/kargo-charts/kargo \\
   --set api.adminAccount.tokenSigningKey=$KARGO_SIGNING_KEY \\
   --wait
 
-# 4. Final Output
+# 5. Final Output
 echo "✅ Installation Complete!"
 echo ""
 echo "🔐 ArgoCD Admin Password:"

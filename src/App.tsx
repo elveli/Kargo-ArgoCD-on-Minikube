@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Settings, CheckCircle, Terminal, Server, Package, Play } from 'lucide-react';
+import { Settings, CheckCircle, Terminal, Server, Package, Play, ShieldCheck } from 'lucide-react';
 import { Config, Step } from './types';
 import { Prerequisites } from './components/Prerequisites';
 import { ClusterSetup } from './components/ClusterSetup';
 import { ArgoCDSetup } from './components/ArgoCDSetup';
+import { CertManagerSetup } from './components/CertManagerSetup';
 import { KargoSetup } from './components/KargoSetup';
 import { ScriptGenerator } from './components/ScriptGenerator';
 
@@ -11,6 +12,7 @@ const steps: { id: Step; label: string; icon: React.ElementType }[] = [
   { id: 'prerequisites', label: 'Prerequisites', icon: CheckCircle },
   { id: 'cluster', label: 'Cluster Setup', icon: Server },
   { id: 'argocd', label: 'Install ArgoCD', icon: Package },
+  { id: 'certmanager', label: 'Install cert-manager', icon: ShieldCheck },
   { id: 'kargo', label: 'Install Kargo', icon: Play },
   { id: 'script', label: 'Generate Script', icon: Terminal },
 ];
@@ -22,6 +24,7 @@ export default function App() {
     cpus: 4,
     memory: '8192',
     argoVersion: 'v2.10.4',
+    certManagerVersion: 'v1.14.4',
     kargoVersion: 'v0.5.0',
   });
 
@@ -116,6 +119,17 @@ export default function App() {
             </div>
             <div>
               <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                cert-manager Version
+              </label>
+              <input
+                type="text"
+                value={config.certManagerVersion}
+                onChange={(e) => handleConfigChange('certManagerVersion', e.target.value)}
+                className="w-full px-2 py-1 text-sm rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
                 Kargo Version
               </label>
               <input
@@ -135,6 +149,7 @@ export default function App() {
           {currentStep === 'prerequisites' && <Prerequisites />}
           {currentStep === 'cluster' && <ClusterSetup config={config} />}
           {currentStep === 'argocd' && <ArgoCDSetup config={config} />}
+          {currentStep === 'certmanager' && <CertManagerSetup config={config} />}
           {currentStep === 'kargo' && <KargoSetup config={config} />}
           {currentStep === 'script' && <ScriptGenerator config={config} />}
         </div>
