@@ -64,7 +64,7 @@ echo "$KARGO_PASSWORD"
 echo ""
 echo "🌐 Access UIs (Run these in separate terminals):"
 echo "  ArgoCD: kubectl port-forward svc/argocd-server -n argocd 8080:443"
-echo "  Kargo:  kubectl port-forward svc/kargo-api -n kargo 8081:8080"
+echo "  Kargo:  kubectl port-forward svc/kargo-api -n kargo 8443:443"
 `;
 
   return (

@@ -23,7 +23,7 @@ helm install kargo oci://ghcr.io/akuity/kargo-charts/kargo \\
   --wait
 
 # Port-forward the Kargo UI (run in a separate terminal)
-kubectl port-forward svc/kargo-api -n kargo 8081:8080`;
+kubectl port-forward svc/kargo-api -n kargo 8443:443`;
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
