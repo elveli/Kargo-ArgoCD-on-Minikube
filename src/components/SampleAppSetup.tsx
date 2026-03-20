@@ -15,8 +15,7 @@ export GITHUB_USERNAME="<your-github-username>"
 export GITHUB_PAT="<your-personal-access-token>"
 export GITOPS_REPO_URL="https://github.com/$GITHUB_USERNAME/kargo-demo"`;
 
-  const argoCdScript = `cat <<EOF | kubectl apply -f -
-apiVersion: argoproj.io/v1alpha1
+  const argoCdYaml = `apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
   name: kargo-demo
@@ -44,11 +43,9 @@ spec:
         namespace: kargo-demo-{{stage}}
       syncPolicy:
         syncOptions:
-        - CreateNamespace=true
-EOF`;
+        - CreateNamespace=true`;
 
-  const kargoScript = `cat <<EOF | kubectl apply -f -
-apiVersion: kargo.akuity.io/v1alpha1
+  const kargoYaml = `apiVersion: kargo.akuity.io/v1alpha1
 kind: Project
 metadata:
   name: kargo-demo
@@ -186,8 +183,7 @@ spec:
       steps:
       - task:
           name: demo-promo-process
-        as: promo-process
-EOF`;
+        as: promo-process`;
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -203,23 +199,33 @@ EOF`;
         <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-4">
           Kargo needs write access to a Git repository to commit environment changes (GitOps). You'll need to fork the demo repository and provide a GitHub Personal Access Token (PAT) with repository write access.
         </p>
-        <CodeBlock code={envVarsScript} />
+        <CodeBlock code={envVarsScript} language="bash" />
       </div>
 
       <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50">
-        <h3 className="font-medium text-zinc-900 dark:text-zinc-100 mb-2">2. Create ArgoCD Applications</h3>
+        <h3 className="font-medium text-zinc-900 dark:text-zinc-100 mb-2">ArgoCD Applications</h3>
         <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-4">
           This creates an ArgoCD ApplicationSet that will deploy the app to the <code>test</code>, <code>uat</code>, and <code>prod</code> namespaces. They will initially be "Out of Sync" until Kargo makes its first promotion.
         </p>
-        <CodeBlock code={argoCdScript} />
+        <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mt-4 mb-2">Save this as <code>argocd-apps.yaml</code>:</p>
+        <CodeBlock code={argoCdYaml} language="yaml" />
+        
+        <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mt-4 mb-2">How to deploy embedded yaml files:</p>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-2">Since the file contains environment variables, use <code>envsubst</code> to substitute them before applying:</p>
+        <CodeBlock code={`cat argocd-apps.yaml | envsubst | kubectl apply -f -`} language="bash" />
       </div>
 
       <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50">
-        <h3 className="font-medium text-zinc-900 dark:text-zinc-100 mb-2">3. Create Kargo Pipeline</h3>
+        <h3 className="font-medium text-zinc-900 dark:text-zinc-100 mb-2">Create Kargo Pipeline</h3>
         <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-4">
           This creates the Kargo Project, Warehouse (to watch for new NGINX images), PromotionTask (the steps to update Git), and the 3 Stages.
         </p>
-        <CodeBlock code={kargoScript} />
+        <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mt-4 mb-2">Save this as <code>kargo-pipeline.yaml</code>:</p>
+        <CodeBlock code={kargoYaml} language="yaml" />
+
+        <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mt-4 mb-2">How to deploy embedded yaml files:</p>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-2">Apply the pipeline configuration using <code>envsubst</code>:</p>
+        <CodeBlock code={`cat kargo-pipeline.yaml | envsubst | kubectl apply -f -`} language="bash" />
       </div>
 
       <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-emerald-50 dark:bg-emerald-900/20">
