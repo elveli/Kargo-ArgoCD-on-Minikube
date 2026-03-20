@@ -72,7 +72,7 @@ spec:
   subscriptions:
   - image:
       repoURL: public.ecr.aws/nginx/nginx
-      constraint: ^1.29.0
+      constraint: ^1.26.0
       discoveryLimit: 5
 ---
 apiVersion: kargo.akuity.io/v1alpha1
@@ -238,14 +238,21 @@ spec:
         <div className="bg-white/50 dark:bg-black/20 p-3 rounded-lg mt-3 mb-3 border border-emerald-200 dark:border-emerald-800/30">
           <h4 className="font-semibold text-emerald-900 dark:text-emerald-100 mb-1">📦 What is "Freight"?</h4>
           <p className="text-sm text-emerald-800 dark:text-emerald-200">
-            In Kargo, <strong>Freight</strong> represents a specific version of your software (like a container image tag, a Git commit, or a Helm chart version) that you want to deploy. The Warehouse automatically discovers new Freight (in this case, new NGINX image tags) and makes them available to your pipeline.
+            In Kargo, <strong>Freight</strong> represents a specific version of your software (like a container image tag, a Git commit, or a Helm chart version) that you want to deploy. The Warehouse automatically discovers new Freight (in this case, new NGINX image tags like <code>1.27.0</code>) and makes them available to your pipeline.
           </p>
         </div>
-        <p className="text-sm text-emerald-800 dark:text-emerald-200">
+        <p className="text-sm text-emerald-800 dark:text-emerald-200 mb-4">
           4. In the Warehouse panel that opens, you will see a list of discovered NGINX images (these are your pieces of Freight).<br/>
           5. Hover over one of the items in the list, click the <strong>Promote</strong> button (or the target icon), and select the <strong>test</strong> stage.<br/>
           6. Confirm the promotion. You can now watch Kargo execute the PromotionTask to update your Git repository, and then ArgoCD will automatically sync those changes to your cluster!
         </p>
+
+        <div className="bg-amber-100/50 dark:bg-amber-900/20 p-3 rounded-lg border border-amber-200 dark:border-amber-800/30">
+          <h4 className="font-semibold text-amber-900 dark:text-amber-200 mb-1">⚠️ Warehouse stuck in "Refreshing"?</h4>
+          <p className="text-sm text-amber-800 dark:text-amber-300">
+            If your Warehouse is endlessly refreshing and no Freight appears, it means Kargo cannot find any images matching the constraint (e.g. <code>^1.26.0</code>). Ensure you have applied the updated <code>kargo-pipeline.yaml</code> with the correct constraint, or check your cluster's internet access to <code>public.ecr.aws</code>.
+          </p>
+        </div>
       </div>
     </div>
   );
