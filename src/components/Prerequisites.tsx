@@ -19,19 +19,20 @@ export function Prerequisites() {
             <li><strong>Minikube</strong> (for local Kubernetes cluster)</li>
             <li><strong>kubectl</strong> (Kubernetes command-line tool)</li>
             <li><strong>Helm</strong> (Kubernetes package manager)</li>
+            <li><strong>htpasswd</strong> (Required for hashing the Kargo admin password)</li>
           </ul>
         </div>
 
         <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50">
           <h3 className="font-medium text-zinc-900 dark:text-zinc-100 mb-2">Install on macOS (Homebrew)</h3>
-          <CodeBlock code={`brew install docker minikube kubectl helm`} />
+          <CodeBlock code={`brew install docker minikube kubectl helm httpd`} />
         </div>
 
         <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50">
           <h3 className="font-medium text-zinc-900 dark:text-zinc-100 mb-2">Install on Linux (Ubuntu/Debian)</h3>
-          <CodeBlock code={`# Install Docker
+          <CodeBlock code={`# Install Docker and htpasswd
 sudo apt-get update
-sudo apt-get install -y docker.io
+sudo apt-get install -y docker.io apache2-utils
 
 # Install Minikube
 curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64

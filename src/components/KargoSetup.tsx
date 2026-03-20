@@ -6,20 +6,21 @@ interface Props {
 }
 
 export function KargoSetup({ config }: Props) {
-  const code = `# Add the Kargo Helm repository
-helm repo add kargo https://charts.kargo.akuity.io
-helm repo update
+  const code = `# Generate a secure password and signing key
+export KARGO_PASSWORD=$(openssl rand -base64 48 | tr -d "=+/" | head -c 32)
+export KARGO_HASHED_PASSWORD=$(htpasswd -bnBC 10 "" $KARGO_PASSWORD | tr -d ':\\n')
+export KARGO_SIGNING_KEY=$(openssl rand -base64 48 | tr -d "=+/" | head -c 32)
 
-# Install Kargo
-helm install kargo kargo/kargo \\
+echo "Save this password to log in to Kargo: $KARGO_PASSWORD"
+
+# Install Kargo from the official OCI registry
+helm install kargo oci://ghcr.io/akuity/kargo-charts/kargo \\
   --namespace kargo \\
   --create-namespace \\
   --version ${config.kargoVersion.replace('v', '')} \\
-  --set api.adminAccount.password=admin \\
-  --set api.adminAccount.tokenSigningKey=secret-key
-
-# Wait for Kargo pods to be ready
-kubectl wait --for=condition=Ready pods --all -n kargo --timeout=300s
+  --set api.adminAccount.passwordHash=$KARGO_HASHED_PASSWORD \\
+  --set api.adminAccount.tokenSigningKey=$KARGO_SIGNING_KEY \\
+  --wait
 
 # Port-forward the Kargo UI (run in a separate terminal)
 kubectl port-forward svc/kargo-api -n kargo 8081:8080`;
@@ -30,12 +31,15 @@ kubectl port-forward svc/kargo-api -n kargo 8081:8080`;
         <h2 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-100 mb-2">Install Kargo</h2>
         <p className="text-zinc-600 dark:text-zinc-400">
           Kargo is an application lifecycle orchestration tool that works alongside ArgoCD.
-          We'll install version {config.kargoVersion}.
+          We'll install version {config.kargoVersion} using its OCI Helm chart.
         </p>
       </div>
 
       <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50">
         <h3 className="font-medium text-zinc-900 dark:text-zinc-100 mb-2">Installation Commands</h3>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-2">
+          Note: You will need <code>htpasswd</code> (from apache2-utils or httpd-tools) installed to hash the admin password.
+        </p>
         <CodeBlock code={code} />
       </div>
 
